@@ -4,37 +4,40 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>hadaqjl-kv — Proof Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231E3A5F%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Georgia,serif%27 font-size=%2718%27 fill=%27%23FAF9F6%27 text-anchor=%27middle%27%3EH%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="top">
-    <div>
-      <h1>hadaqjl-kv <span class="gray mono" style="font-weight:400">/ proof explorer</span></h1>
-      <p class="sub">zero-materialization warp-shuffle Hadamard + QJL KV-cache FlashDecoding · D=128 · sm_75–sm_90</p>
-    </div>
-    <div class="meta-r">
-      <span>CPU ref: <span class="green">36/36 pass</span></span>
-      <span class="gray"> · </span>
-      <span>GPU timing: <span class="amber" id="top-gpu-status">Pending Colab GPU run</span></span>
-    </div>
-  </header>
-
-  <div class="wrap">
-    <aside class="side">
-      <div>
-        <div class="lbl">PROOF VIEWS (keys 1–4)</div>
-        <div class="nav-list" id="nav-list" role="tablist"></div>
+  <div class="page">
+    <header class="masthead">
+      <div class="mast-top">
+        <div class="mast-brand">
+          <h1>hadaqjl-kv</h1>
+          <span class="mast-tag">Interactive Proof Explorer</span>
+        </div>
+        <div class="mast-status">
+          <span class="stat-item"><span class="dot dot-ok"></span>CPU reference <strong class="mono">36/36</strong> passing</span>
+          <span class="stat-sep" aria-hidden="true">·</span>
+          <span class="stat-item" id="top-gpu-status"><span class="dot dot-ochre"></span>GPU timings pending Colab run</span>
+        </div>
       </div>
-      <div class="side-foot">
-        <div>Data source: real C11 CPU eval</div>
-        <div><code>results/cpu_verification.json</code></div>
-        <div style="margin-top:8px">Synthetic outlier + RoPE KV until Colab HuggingFace check runs.</div>
-      </div>
-    </aside>
+      <p class="mast-sub">Zero-materialization warp-shuffle Hadamard rotation, Gaussian Lloyd-Max centroids, and 1-bit QJL residual compression for decode KV cache (<span class="mono">D=128</span>, <span class="mono">sm_75–sm_90</span>).</p>
 
-    <main class="main" id="main"></main>
+      <nav class="tabs" id="nav-list" role="tablist" aria-label="Proof views"></nav>
+    </header>
+
+    <main class="content" id="main"></main>
+
+    <footer class="foot">
+      <div>Source data: <span class="mono">results/cpu_verification.json</span> (real C11 reference evaluation, <span class="mono">seed=2026</span>).</div>
+      <div>Synthetic heavy-tailed outlier + RoPE KV distribution until Colab HuggingFace &amp; CUDA timing JSON is imported.</div>
+    </footer>
   </div>
 
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
