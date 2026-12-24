@@ -108,6 +108,12 @@
     });
     const ghostGroup = document.getElementById("stem-ghosts");
     if (ghostGroup) ghostGroup.style.opacity = state.rhtAfter ? "0.22" : "0";
+    const lgSw = document.getElementById("lg-main-swatch");
+    const lgTx = document.getElementById("lg-main-text");
+    const lgGh = document.getElementById("lg-ghost-item");
+    if (lgSw) lgSw.style.background = state.rhtAfter ? PAL.accent : "#9B968B";
+    if (lgTx) lgTx.textContent = state.rhtAfter ? "Rotated Gaussian-like channel" : "Normal channel (|k| ≤ 2.0)";
+    if (lgGh) { lgGh.style.display = state.rhtAfter ? "inline-flex" : "none"; lgGh.style.opacity = state.rhtAfter ? "1" : "0"; }
 
     // Update KPI numbers cleanly
     const kVal = document.getElementById("kpi-kurt");
@@ -236,7 +242,7 @@
 
       <div class="pack-track-wrap" style="margin-bottom:0">
         <div class="pack-track-head">
-          <span><strong>${state.packMode} packed Key</strong> <span class="c-accent mono">${kComp}× smaller K · ${kvComp}× K+V</span></span>
+          <span><strong>${state.packMode} packed Key</strong> <span class="c-accent mono pack-ratio">${kComp}× smaller K · ${kvComp}× K+V</span></span>
           <span class="mono"><strong>${totalK} B</strong> / Key (${pd.total_bytes} B K+V)</span>
         </div>
         <div class="pack-track">
@@ -384,8 +390,8 @@ qjl_signs[4xu32]: ${pd.qjl_words_hex.join(" ")}</pre>
             </div>
             <div class="fig-legend">
               <span class="lg-item"><span class="lg-swatch" style="background:${PAL.rust}"></span>Outlier channel (|k| &gt; 2.0)</span>
-              <span class="lg-item"><span class="lg-swatch" style="background:${PAL.accent}"></span>Rotated Gaussian-like channel</span>
-              <span class="lg-item"><span class="lg-swatch" style="background:${PAL.rust};opacity:0.25"></span>Ghost of Before-RHT spikes</span>
+              <span class="lg-item"><span class="lg-swatch" id="lg-main-swatch" style="background:${state.rhtAfter ? PAL.accent : "#9B968B"}"></span><span id="lg-main-text">${state.rhtAfter ? "Rotated Gaussian-like channel" : "Normal channel (|k| ≤ 2.0)"}</span></span>
+              <span class="lg-item" id="lg-ghost-item" style="opacity:${state.rhtAfter ? 1 : 0.35};display:${state.rhtAfter ? "inline-flex" : "none"}"><span class="lg-swatch" style="background:${PAL.rust};opacity:0.25"></span>Ghost of Before-RHT spikes</span>
             </div>
           </div>
 
@@ -631,9 +637,9 @@ qjl_signs[4xu32]: ${pd.qjl_words_hex.join(" ")}</pre>
      ========================================================= */
   function renderQuality(animate) {
     const rows = D.quality_d128_s1024;
-    const W = 780, H = 310, padL = 62, padR = 28, padT = 24, padB = 42;
+    const W = 780, H = 310, padL = 66, padR = 28, padT = 24, padB = 42;
     const plotW = W - padL - padR, plotH = H - padT - padB;
-    const xMin = 52, xMax = 276;
+    const xMin = 40, xMax = 276;
     const yMinLog = -4.2, yMaxLog = 0.0;
 
     const xPos = b => padL + ((b - xMin) / (xMax - xMin)) * plotW;
@@ -684,7 +690,7 @@ qjl_signs[4xu32]: ${pd.qjl_words_hex.join(" ")}</pre>
       "Naive uniform 3b (no RHT)": [12, -5, "start", false],
       "Naive uniform 4b (no RHT)": [14, -12, "start", true],
       "HadaQJL 2b":                [4, -16, "start", false],
-      "HadaQJL 2b+QJL":            [-14, 30, "end", true],
+      "HadaQJL 2b+QJL":            [-10, 32, "end", true],
       "HadaQJL 3b":                [0, 34, "middle", true],
       "HadaQJL 3b+QJL":            [0, -22, "middle", true],
       "HadaQJL 4b":                [16, -14, "start", true],

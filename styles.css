@@ -816,7 +816,7 @@ table.booktabs tbody tr.clickable { cursor: pointer; }
 @media (max-width: 760px) {
   .page { padding: 22px 18px 48px; }
   .mast-brand h1 { font-size: 24px; }
-  .tabs { gap: 20px; padding-right: 28px; -webkit-mask-image: linear-gradient(to right, #000 94%, transparent 100%); mask-image: linear-gradient(to right, #000 94%, transparent 100%); }
+  .tabs { gap: 20px; padding-right: 32px; -webkit-mask-image: linear-gradient(to right, #000 84%, transparent 100%); mask-image: linear-gradient(to right, #000 84%, transparent 100%); }
   .view-head h2 { font-size: 21px; }
   .view-aside { text-align: left; }
   .metrics-row {
@@ -839,6 +839,7 @@ table.booktabs tbody tr.clickable { cursor: pointer; }
   }
   .caveat-grid { grid-template-columns: 1fr; gap: 16px; }
   .scroll-hint { display: block; }
+  .tbl-scroll { padding-right: 24px; -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%); mask-image: linear-gradient(to right, #000 88%, transparent 100%); }
   .fig-scroll svg.wide-svg { min-width: 560px; }
   table.booktabs th:first-child,
   table.booktabs td:first-child {
@@ -873,3 +874,5 @@ table.booktabs tbody tr.clickable { cursor: pointer; }
     right: 0;
   }
 }
+
+.pack-ratio { display: inline-block; white-space: nowrap; }
