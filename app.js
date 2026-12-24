@@ -331,19 +331,14 @@ qjl_signs[4xu32]: ${pd.qjl_words_hex.join(" ")}</pre>
         <div class="view-head">
           <div>
             <h2><span class="v-num">01</span>Why Naive Low-Bit Quantization Fails</h2>
-            <p class="view-lead">Heavy-tailed outlier channels force uniform quantizers to stretch step sizes across empty range. An in-register warp-shuffle Walsh-Hadamard rotation (<code>__shfl_xor_sync</code>, 0 B shared memory) collapses kurtosis from <span class="mono">52.88</span> to <span class="mono">3.21</span> so Gaussian Lloyd-Max centroids fit cleanly.</p>
-          </div>
-          <div class="view-aside">
-            <div>Synthetic outlier + RoPE KV</div>
-            <div class="mono">B=2 · H_kv=8 · S=1024 · D=128</div>
+            <p class="view-lead">Rotating channels before quantization flattens outliers (kurtosis <span class="mono">52.88 → 3.21</span>) so 2–3 bit centroids fit.</p>
           </div>
         </div>
 
         <section class="section">
           <div class="sec-head">
             <div>
-              <h3 class="sec-title">Key channel rotation &amp; heavy-tail collapse</h3>
-              <p class="sec-sub">Toggle to watch outlier spikes spread across all 128 channels inside warp registers.</p>
+              <h3 class="sec-title">Key channel rotation</h3>
             </div>
             <div class="useg ${!state.rhtAfter ? "rust-active" : ""}" role="group" aria-label="RHT toggle">
               <button id="btn-raw" aria-pressed="${!state.rhtAfter}">Before RHT (<span class="mono">52.88</span>)</button>
@@ -370,14 +365,14 @@ qjl_signs[4xu32]: ${pd.qjl_words_hex.join(" ")}</pre>
             <div class="metric">
               <div class="metric-lbl">Tensor elements measured</div>
               <div class="metric-val">${(dist.tensor_elements / 1e6).toFixed(2)}M</div>
-              <div class="metric-note">C11 CPU export (seed=2026)</div>
+              <div class="metric-note">across tensor</div>
             </div>
           </div>
 
           <div class="fig">
             <div class="fig-cap">
               <span class="fig-title">Single Key vector across 128 channels</span>
-              <span class="fig-meta">Fixed y-axis [−4.2, +4.2] · spikes with |k| &gt; 2.0 in rust</span>
+              <span class="fig-meta">y ∈ [−4.2, +4.2]</span>
             </div>
             <div class="scroll-hint">Scroll chart horizontally →</div>
             <div class="fig-scroll">
@@ -405,15 +400,15 @@ qjl_signs[4xu32]: ${pd.qjl_words_hex.join(" ")}</pre>
             </div>
             <div class="scroll-hint">Scroll chart horizontally →</div>
             <div class="fig-scroll" id="hist-container">${renderHistSvg()}</div>
-            <div class="fig-meta" style="margin-top:6px">Log scale reveals the heavy tail spanning |k| = 3 to 12 that disappears under linear scaling.</div>
+
           </div>
         </section>
 
         <section class="section">
           <div class="sec-head">
             <div>
-              <h3 class="sec-title">Proportional Key byte-packing layout</h3>
-              <p class="sec-sub">Exact HBM footprint per token per KV head for <code>D=128</code> including fp16 metadata.</p>
+              <h3 class="sec-title">Byte packing</h3>
+              <p class="sec-sub">Bytes per token per head (<code>D=128</code>).</p>
             </div>
             <div class="useg" role="group" aria-label="Bit-width">
               ${["2b+QJL", "3b+QJL", "4b+QJL"].map(m => `<button class="pk-btn" data-mode="${m}" aria-pressed="${state.packMode === m}">${m}</button>`).join("")}
@@ -539,12 +534,8 @@ qjl_signs[4xu32]: ${pd.qjl_words_hex.join(" ")}</pre>
       <div class="${animate ? "view-enter" : ""}">
         <div class="view-head">
           <div>
-            <h2><span class="v-num">02</span>Memory Budget &amp; OOM Calculator</h2>
-            <p class="view-lead">Exact byte-accurate KV arithmetic including all FP16 scales and QJL norms. Toggle BF16 weights to see where FP16 and INT8 overflow 16 GB T4 and 24 GB L4 headroom (92% usable) while <code>3b+QJL</code> and <code>2b+QJL</code> fit.</p>
-          </div>
-          <div class="view-aside">
-            <div>${model.name}</div>
-            <div class="mono">L=${model.layers} · H_kv=${model.kv_heads} · D=128</div>
+            <h2><span class="v-num">02</span>Memory Budget</h2>
+            <p class="view-lead">KV memory including FP16 scales and QJL norms. Toggle weights to see where 16G and 24G GPUs OOM.</p>
           </div>
         </div>
 
@@ -737,22 +728,18 @@ qjl_signs[4xu32]: ${pd.qjl_words_hex.join(" ")}</pre>
       <div class="${animate ? "view-enter" : ""}">
         <div class="view-head">
           <div>
-            <h2><span class="v-num">03</span>Quality vs Compression Pareto Frontier</h2>
-            <p class="view-lead">Lower-left is strictly better: fewer HBM bytes per token and lower attention KL divergence. Click any plotted point or table row to highlight it across both views.</p>
-          </div>
-          <div class="view-aside">
-            <div>FP16 baseline = <span class="mono">512 B/tok/h</span></div>
-            <div class="mono">B=2 · H_q=32 · H_kv=8 · S=1024</div>
+            <h2><span class="v-num">03</span>Quality vs Compression</h2>
+            <p class="view-lead">Lower-left is better. Click a point or row to highlight it.</p>
           </div>
         </div>
 
         <section class="section">
-          <p class="insight"><strong>Key result:</strong> <code>HadaQJL 3b+QJL</code> (<span class="mono">118 B</span>, <span class="mono">0.00613 KL</span>, <span class="mono">93.8%</span> top-1) beats <code>Naive uniform 4b</code> (<span class="mono">136 B</span>, <span class="mono">0.01384 KL</span>, <span class="mono">76.6%</span> top-1) while using <strong>13.2% less memory</strong>. At 2-bit, adding RHT + QJL cuts KL <strong>23.5×</strong> vs uniform 2-bit.</p>
+          <p class="insight"><code>3b+QJL</code> (<span class="mono">118 B</span>, <span class="mono">0.00613 KL</span>) beats uniform 4-bit (<span class="mono">136 B</span>, <span class="mono">0.01384 KL</span>) with <strong>13.2% less memory</strong>.</p>
 
           <div class="fig">
             <div class="fig-cap">
               <span class="fig-title">Attention KL divergence (log scale) vs HBM bytes per token per KV head</span>
-              <span class="fig-meta">Dashed curve traces the non-dominated Pareto frontier</span>
+              <span class="fig-meta">Dashed = Pareto front</span>
             </div>
             <div class="scroll-hint">Scroll plot horizontally →</div>
             <div class="fig-scroll">
@@ -877,7 +864,7 @@ qjl_signs[4xu32]: ${pd.qjl_words_hex.join(" ")}</pre>
       gpuHtml = `
         <div class="gpu-status-strip">
           <span class="dot dot-ochre"></span>
-          <div><strong>Pending Colab GPU run.</strong> Zero GPU latency, HBM GB/s, or CUDA speedup figures are shown or estimated here. Run <code>notebooks/hadaqjl_kv_colab_bench.ipynb</code> on a Colab T4 / L4 / A100, then import the exported <code>colab_&lt;gpu&gt;_&lt;ts&gt;.json</code> above to render verified CUDA numbers.</div>
+          <div>No GPU timings loaded yet. Import a Colab JSON export to display CUDA latency and speedup.</div>
         </div>
       `;
     } else {
@@ -909,20 +896,16 @@ qjl_signs[4xu32]: ${pd.qjl_words_hex.join(" ")}</pre>
       <div class="${animate ? "view-enter" : ""}">
         <div class="view-head">
           <div>
-            <h2><span class="v-num">04</span>QJL Unbiasedness, GPU Import &amp; Caveats</h2>
-            <p class="view-lead">Empirical check across <code>N = 2,000</code> independent RHT2 seeds (<code>D = 128</code>) verifying <code>E[qᵀk̂ + QJL(q, r)] = qᵀk</code>, alongside honest scope limits and a 1-click Colab JSON importer.</p>
-          </div>
-          <div class="view-aside">
-            <div>CPU C11: <span class="mono">${(D.cpu_c11_throughput.c11_quantize_rows_per_sec / 1000).toFixed(1)}K tok·h/s</span></div>
-            <div class="${state.colabJson ? "c-ok" : "c-ochre"}">${state.colabJson ? "Colab GPU JSON loaded" : "GPU timing pending Colab"}</div>
+            <h2><span class="v-num">04</span>QJL Bias &amp; GPU Results</h2>
+            <p class="view-lead">1-bit QJL cancels systematic dot-product bias across <span class="mono">2,000</span> seeds (<code>E[qᵀk̂ + QJL(q, r)] = qᵀk</code>).</p>
           </div>
         </div>
 
         <section class="section">
           <div class="sec-head">
             <div>
-              <h3 class="sec-title">Inner-product bias convergence around zero</h3>
-              <p class="sec-sub">Systematic error without QJL (rust squares) collapses onto zero error with 1-bit QJL (slate-cobalt dot ± 1 SE).</p>
+              <h3 class="sec-title">Dot-product bias</h3>
+              <p class="sec-sub">Without QJL vs 1-bit QJL (± 1 SE).</p>
             </div>
           </div>
 
@@ -982,8 +965,7 @@ qjl_signs[4xu32]: ${pd.qjl_words_hex.join(" ")}</pre>
         <section class="section">
           <div class="sec-head">
             <div>
-              <h3 class="sec-title">Colab GPU benchmark results</h3>
-              <p class="sec-sub">Import the exported JSON once you run the notebook on T4, L4, or A100.</p>
+              <h3 class="sec-title">GPU benchmarks</h3>
             </div>
             <div>
               <label class="btn-outline" for="colab-file">Import Colab JSON</label>
@@ -996,26 +978,17 @@ qjl_signs[4xu32]: ${pd.qjl_words_hex.join(" ")}</pre>
         <section class="section">
           <div class="sec-head">
             <div>
-              <h3 class="sec-title">Engineering caveats &amp; scope limits</h3>
-              <p class="sec-sub">Reported plainly without inflated comparisons.</p>
+              <h3 class="sec-title">Notes</h3>
             </div>
           </div>
           <div class="caveat-grid">
             <div class="caveat">
               <div class="caveat-num">01</div>
-              <div><strong>Synthetic KV distribution on CPU.</strong> Quality metrics above come from a synthetic heavy-tailed channel-outlier + RoPE distribution (kurtosis 52.88). Real HuggingFace model KV states (Llama-3 / Qwen2.5) must be verified on Colab.</div>
+              <div><strong>Test data &amp; GPU timings.</strong> Quality figures use a controlled outlier test distribution until Colab runs real model KV states and CUDA timings.</div>
             </div>
             <div class="caveat">
               <div class="caveat-num">02</div>
-              <div><strong>GPU timings strictly pending hardware.</strong> CUDA kernels in <code>csrc/hadaqjl_kv.cu</code> mirror the C11 reference, but live <code>nvcc -Xptxas=-v</code> register pressure, cold-HBM 64 MB L2-flushed latency, and speedup vs FlashAttention/SDPA await Colab execution.</div>
-            </div>
-            <div class="caveat">
-              <div class="caveat-num">03</div>
-              <div><strong>Decode-only &amp; power-of-2 head dims.</strong> Built for bandwidth-bound autoregressive decode (<code>S_q = 1</code>, <code>D ∈ {64, 128}</code>) so the warp-shuffle FWHT stays completely inside registers with zero shared-memory bank conflicts.</div>
-            </div>
-            <div class="caveat">
-              <div class="caveat-num">04</div>
-              <div><strong>Single-token QJL variance.</strong> QJL eliminates systematic inner-product bias in expectation across seeds and heads; individual token dot products still carry unbiased variance proportional to residual L2 norm.</div>
+              <div><strong>Scope.</strong> Decode-only (<code>S_q = 1</code>, <code>D ∈ {64, 128}</code>). QJL removes mean bias while single-token variance stays proportional to residual norm.</div>
             </div>
           </div>
         </section>
