@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>hadaqjl-kv — Proof Explorer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>hadaqjl-kv <span class="gray mono" style="font-weight:400">/ proof explorer</span></h1>
+      <p class="sub">zero-materialization warp-shuffle Hadamard + QJL KV-cache FlashDecoding · D=128 · sm_75–sm_90</p>
+    </div>
+    <div class="meta-r">
+      <span>CPU ref: <span class="green">36/36 pass</span></span>
+      <span class="gray"> · </span>
+      <span>GPU timing: <span class="amber" id="top-gpu-status">Pending Colab GPU run</span></span>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <aside class="side">
+      <div>
+        <div class="lbl">PROOF VIEWS (keys 1–4)</div>
+        <div class="nav-list" id="nav-list" role="tablist"></div>
+      </div>
+      <div class="side-foot">
+        <div>Data source: real C11 CPU eval</div>
+        <div><code>results/cpu_verification.json</code></div>
+        <div style="margin-top:8px">Synthetic outlier + RoPE KV until Colab HuggingFace check runs.</div>
+      </div>
+    </aside>
+
+    <main class="main" id="main"></main>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
